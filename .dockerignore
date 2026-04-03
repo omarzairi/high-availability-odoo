@@ -1,0 +1,12 @@
+.git
+.gitignore
+postgres/
+data/
+logs/
+backups/
+nginx/
+docs/
+document_1_validation/
+*.md
+.env
+.env.example

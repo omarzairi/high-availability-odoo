@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="res_config_settings_view_form_mfa" model="ir.ui.view">
+        <field name="name">res.config.settings.view.form.inherit.mfa</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="base.res_config_settings_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//app[@string='General Settings']//block[@title='Users']" position="after">
+                <block title="Multi-Factor Authentication" name="mfa_settings">
+                    <setting id="mfa_enforce_all_setting"
+                             string="Enforce MFA for All Internal Users"
+                             help="Require TOTP setup before login for all internal users.">
+                        <field name="mfa_enforce_all"/>
+                    </setting>
+                </block>
+            </xpath>
+        </field>
+    </record>
+</odoo>

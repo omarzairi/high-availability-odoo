@@ -1,0 +1,483 @@
+% ============================================================================
+% Document: Validation de l'architecture de la démarche et préparation 
+%           de la communication
+% Projet:   ERP conteneurisé hautement disponible (ODOO) - Transport + MFA
+% Auteurs:  Omar Zairi & Farah Jamoussi
+% ============================================================================
+
+\documentclass[12pt,a4paper]{article}
+
+% --- Packages ---
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[french]{babel}
+\usepackage{geometry}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{titlesec}
+\usepackage{enumitem}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{colortbl}
+\usepackage{fancyhdr}
+\usepackage{hyperref}
+\usepackage{listings}
+\usepackage{tcolorbox}
+\usepackage{float}
+\usepackage{array}
+\usepackage{longtable}
+
+%no indentation
+\setlength{\parindent}{0pt}
+
+
+% --- Configuration géométrie ---
+\geometry{
+    left=2.5cm,
+    right=2.5cm,
+    top=2.5cm,
+    bottom=2.5cm
+}
+
+% --- Couleurs personnalisées (thème rouge) ---
+\definecolor{primaryred}{RGB}{180,30,30}
+\definecolor{secondaryred}{RGB}{139,69,69}
+\definecolor{lightgray}{RGB}{245,245,245}
+\definecolor{darkgray}{RGB}{64,64,64}
+\definecolor{accentred}{RGB}{220,53,69}
+
+% --- Configuration des titres ---
+\titleformat{\section}
+    {\Large\bfseries\color{primaryred}}
+    {\thesection.}{0.5em}{}
+\titleformat{\subsection}
+    {\large\bfseries\color{secondaryred}}
+    {\thesubsection.}{0.5em}{}
+\titleformat{\subsubsection}
+    {\normalsize\bfseries\color{darkgray}}
+    {\thesubsubsection.}{0.5em}{}
+
+% --- Configuration listings (code) ---
+\lstset{
+    basicstyle=\ttfamily\small,
+    backgroundcolor=\color{lightgray},
+    frame=single,
+    framerule=0pt,
+    breaklines=true,
+    showstringspaces=false,
+    keywordstyle=\color{primaryred}\bfseries,
+    commentstyle=\color{gray}\itshape,
+    numbers=left,
+    numberstyle=\tiny\color{gray},
+    numbersep=8pt,
+    xleftmargin=15pt,
+    framexleftmargin=15pt
+}
+
+% --- Configuration hyperref ---
+\hypersetup{
+    colorlinks=true,
+    linkcolor=primaryred,
+    urlcolor=secondaryred,
+    citecolor=primaryred
+}
+
+% --- En-tête et pied de page ---
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\textcolor{gray}{Validation Architecture ERP}}
+\fancyhead[R]{\small\textcolor{gray}{O. Zairi \& F. Jamoussi}}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\footrulewidth}{0pt}
+
+% --- Commandes personnalisées ---
+\newcommand{\checkbox}{\textcolor{primaryred}{$\square$}}
+
+
+% ============================================================================
+\begin{document}
+
+% ============================================================================
+% PAGE DE GARDE - Style Rapport
+% ============================================================================
+\begin{titlepage}
+    \centering
+    
+    % --- En-tête avec logos ---
+    \begin{minipage}{0.3\textwidth}
+        \centering
+        \includegraphics[height=2.2cm]{assets/Logo_ENICarthage.jpg}
+    \end{minipage}
+    \hfill
+    \begin{minipage}{0.3\textwidth}
+        \centering
+        {\small\textbf{Année Universitaire}\\2024 -- 2025}
+    \end{minipage}
+    \hfill
+    \begin{minipage}{0.3\textwidth}
+        \centering
+        \includegraphics[height=2.2cm]{assets/carthag.png}
+    \end{minipage}
+    
+    \vspace{0.5cm}
+    \rule{\textwidth}{0.5pt}
+    
+    \vspace{0.8cm}
+    
+    {\Large\textsc{École Nationale d'Ingénieurs de Carthage}}\\[0.2cm]
+    {\large Département Informatique}
+    
+    \vspace{1.5cm}
+    
+    % --- Type de document ---
+    {\large\textsc{Document de Validation}}\\[0.3cm]
+    {\normalsize Module : Administration Système \& Réseau}
+    
+    \vspace{1.5cm}
+    
+    % --- Titre principal ---
+    \rule{0.8\textwidth}{2pt}\\[0.4cm]
+    {\Huge\bfseries\textcolor{primaryred}{Validation de l'Architecture}}\\[0.2cm]
+    {\Huge\bfseries\textcolor{primaryred}{et Préparation de la}}\\[0.2cm]
+    {\Huge\bfseries\textcolor{primaryred}{Communication}}\\[0.4cm]
+    \rule{0.8\textwidth}{2pt}
+    
+    \vspace{1.2cm}
+    
+    % --- Sous-titre projet ---
+    \begin{tcolorbox}[
+        colback=lightgray,
+        colframe=primaryred,
+        width=0.85\textwidth,
+        arc=2mm,
+        boxrule=1pt
+    ]
+        \centering
+        {\large\textbf{Projet :} ERP Conteneurisé Hautement Disponible}\\[0.2cm]
+        {\normalsize basé sur ODOO pour une entreprise de transport}\\[0.2cm]
+        {\normalsize avec module d'Authentification Multi-Facteurs (MFA)}
+    \end{tcolorbox}
+    
+    \vspace{1.5cm}
+    
+    % --- Auteurs ---
+    \begin{minipage}{0.45\textwidth}
+        \centering
+        {\large\textbf{Réalisé par :}}\\[0.4cm]
+        {\Large Omar \textsc{Zairi}}\\[0.3cm]
+        {\Large Farah \textsc{Jamoussi}}
+    \end{minipage}
+    \hfill
+    \begin{minipage}{0.45\textwidth}
+        \centering
+        {\large\textbf{Encadré par :}}\\[0.4cm]
+        {\Large Mr. Mourad \textsc{Melliti}}
+        \\[0.3cm]   
+    \end{minipage}
+    
+    \vfill
+    
+    % --- Pied de page ---
+    \rule{\textwidth}{0.5pt}\\[0.3cm]
+    {\large\textbf{Séance 1} — Document de Validation}\\[0.2cm]
+    {\normalsize\today}
+    
+\end{titlepage}
+
+% --- Table des matières ---
+\tableofcontents
+\newpage
+
+% ============================================================================
+\section{Introduction}
+% ============================================================================
+
+Ce document présente la validation de l'architecture technique pour le projet de mise en place d'un ERP conteneurisé hautement disponible. Il constitue le livrable principal de la première phase du projet et établit les fondations pour les développements ultérieurs.
+
+L'objectif est de définir une architecture robuste permettant le déploiement d'une solution ODOO dans un contexte d'entreprise de transport, avec une attention particulière portée à la haute disponibilité, la sécurité et la scalabilité.
+
+% ============================================================================
+\section{Contexte et Objectifs}
+% ============================================================================
+
+\subsection{Présentation du Projet}
+
+Le projet consiste à déployer une solution ERP complète basée sur ODOO pour répondre aux besoins d'une entreprise de transport. Cette solution doit intégrer :
+
+\begin{itemize}
+    \item Une architecture conteneurisée pour garantir la portabilité
+    \item Un mécanisme de haute disponibilité
+    \item Un module d'authentification multi-facteurs (MFA)
+    \item Une stratégie de déploiement progressive (dev → validation → production)
+\end{itemize}
+
+\subsection{Objectifs de cette Phase}
+
+\begin{enumerate}
+    \item Valider l'architecture globale et les choix technologiques
+    \item Définir les environnements de déploiement
+    \item Établir les critères d'acceptation
+    \item Préparer la communication pour les phases suivantes
+\end{enumerate}
+
+% ============================================================================
+\section{Architecture Proposée}
+% ============================================================================
+
+\subsection{Vue d'Ensemble}
+
+L'architecture repose sur trois environnements distincts, permettant une progression méthodique du développement vers la production.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\textwidth]{assets/archi_abstract.png}
+\caption{Architecture multi-environnements du projet ERP}
+\end{figure}
+
+\subsection{Environnements de Déploiement}
+
+\begin{table}[H]
+\centering
+\begin{tabularx}{\textwidth}{|l|c|X|}
+\hline
+\rowcolor{primaryred}
+\textcolor{white}{\textbf{Environnement}} & \textcolor{white}{\textbf{Type}} & \textcolor{white}{\textbf{Objectif}} \\
+\hline
+Rocky Linux VM & Développement & Administration système native \\
+\hline
+CRC OpenShift & Validation & Test d'orchestration conteneurs \\
+\hline
+ARO (Azure) & Production & Déploiement haute disponibilité \\
+\hline
+\end{tabularx}
+\caption{Environnements du projet}
+\end{table}
+
+\subsubsection{Environnement de Développement}
+
+L'environnement de développement permet de valider les compétences d'administration système et de préparer les configurations de base. Il s'appuie sur une machine virtuelle Rocky Linux avec les services déployés de manière native.
+
+\subsubsection{Environnement de Validation}
+
+L'environnement de validation utilise OpenShift en local (CRC) pour tester l'orchestration des conteneurs, le scaling et les mécanismes de haute disponibilité avant le passage en production.
+
+\subsubsection{Environnement de Production}
+
+L'environnement de production s'appuie sur Azure Red Hat OpenShift (ARO) pour bénéficier d'une infrastructure managée avec SLA garanti.
+
+% ============================================================================
+\section{Composants Techniques}
+% ============================================================================
+
+\subsection{Stack Applicative}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\textwidth]{assets/stack_applicative.png}
+\caption{Stack applicative et composants}
+\end{figure}
+
+\begin{table}[H]
+\centering
+\begin{tabularx}{\textwidth}{|l|l|X|}
+\hline
+\rowcolor{primaryred}
+\textcolor{white}{\textbf{Composant}} & \textcolor{white}{\textbf{Technologie}} & \textcolor{white}{\textbf{Rôle}} \\
+\hline
+ERP & Odoo (Community) & Application métier \\
+\hline
+Base de données & PostgreSQL & Persistance des données \\
+\hline
+Cache & Redis (optionnel) & Sessions et cache \\
+\hline
+Reverse Proxy & Nginx / HAProxy & Gateway et load balancing \\
+\hline
+Sécurité & Module MFA & Authentification renforcée \\
+\hline
+\end{tabularx}
+\caption{Stack technique}
+\end{table}
+
+\subsection{Principes de Conception}
+
+L'architecture respecte les principes suivants :
+
+\begin{itemize}
+    \item \textbf{Infrastructure as Code :} Toute la configuration est versionnée
+    \item \textbf{Conteneurs stateless :} L'état est externalisé dans la base de données
+    \item \textbf{Configuration externe :} Variables d'environnement et secrets séparés
+    \item \textbf{Sécurité par défaut :} Images minimales, exécution non-root
+\end{itemize}
+
+% ============================================================================
+\section{Flux et Communications}
+% ============================================================================
+
+\subsection{Flux Réseau}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\textwidth]{assets/flux.png}
+\caption{Flux réseau et communications}
+\end{figure}
+
+\subsection{Flux de Déploiement}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\textwidth]{assets/cicd.png}
+\caption{Pipeline de déploiement CI/CD}
+\end{figure}
+
+% ============================================================================
+\section{Structure du Projet}
+% ============================================================================
+
+\subsection{Organisation du Dépôt}
+
+Le projet suit une structure standardisée facilitant la maintenance et la collaboration :
+
+\begin{lstlisting}[language=bash, caption={Structure du dépôt}]
+erp-project/
+|-- docker/           # Dockerfiles
+|-- compose/          # Docker Compose
+|-- k8s-openshift/    # Manifests K8s/OpenShift
+|-- native/           # Config systemd/nginx
+|-- config/           # Configuration applicative
+|-- scripts/          # Scripts d'automatisation
+|-- docs/             # Documentation
+|-- .env.example      # Template variables
+|-- README.md
+\end{lstlisting}
+
+% ============================================================================
+\section{Critères d'Acceptation}
+% ============================================================================
+
+\subsection{Validation Technique}
+
+\begin{table}[H]
+\centering
+\begin{tabularx}{\textwidth}{|c|X|c|}
+\hline
+\rowcolor{primaryred}
+\textcolor{white}{\textbf{ID}} & \textcolor{white}{\textbf{Critère}} & \textcolor{white}{\textbf{Statut}} \\
+\hline
+CA-01 & Application accessible via reverse proxy & \checkbox \\
+\hline
+CA-02 & Déploiement conteneurisé fonctionnel & \checkbox \\
+\hline
+CA-03 & Persistance des données validée & \checkbox \\
+\hline
+CA-04 & Scaling horizontal opérationnel & \checkbox \\
+\hline
+CA-05 & Module MFA fonctionnel & \checkbox \\
+\hline
+CA-06 & Logs centralisés et accessibles & \checkbox \\
+\hline
+\end{tabularx}
+\caption{Critères d'acceptation}
+\end{table}
+
+% ============================================================================
+\section{Plan d'Action}
+% ============================================================================
+
+\subsection{Phases du Projet}
+
+Le projet se déroule en quatre phases successives :
+
+\begin{table}[H]
+\centering
+\begin{tabularx}{\textwidth}{|c|l|X|}
+\hline
+\rowcolor{primaryred}
+\textcolor{white}{\textbf{Phase}} & \textcolor{white}{\textbf{Intitulé}} & \textcolor{white}{\textbf{Description}} \\
+\hline
+1 & Environnement Rocky & Configuration VM, installation services natifs \\
+\hline
+2 & Conteneurisation & Création Dockerfiles, Docker Compose, tests \\
+\hline
+3 & Orchestration & Déploiement CRC, scaling, migration ARO \\
+\hline
+4 & Sécurité & Intégration MFA, audit, documentation \\
+\hline
+\end{tabularx}
+\caption{Phases du projet}
+\end{table}
+
+\subsection{Tâches Principales}
+
+\begin{enumerate}
+    \item \textbf{Phase 1 — Environnement de base}
+    \begin{itemize}
+        \item Configuration de la VM Rocky Linux
+        \item Installation des services natifs (Odoo, PostgreSQL, Nginx)
+        \item Mise en place des sauvegardes
+    \end{itemize}
+    
+    \item \textbf{Phase 2 — Conteneurisation}
+    \begin{itemize}
+        \item Création des Dockerfiles
+        \item Configuration Docker Compose
+        \item Tests d'intégration
+    \end{itemize}
+    
+    \item \textbf{Phase 3 — Orchestration}
+    \begin{itemize}
+        \item Déploiement sur CRC (validation)
+        \item Configuration du scaling et des probes
+        \item Migration vers ARO (production)
+    \end{itemize}
+    
+    \item \textbf{Phase 4 — Sécurité}
+    \begin{itemize}
+        \item Intégration du module MFA
+        \item Audit de sécurité
+        \item Documentation finale
+    \end{itemize}
+\end{enumerate}
+
+% ============================================================================
+\section{Livrables}
+% ============================================================================
+
+\subsection{Documents à Produire}
+
+\begin{itemize}
+    \item[\checkbox] Document de validation d'architecture (présent document)
+    \item[\checkbox] Diagrammes techniques (architecture, flux, composants)
+    \item[\checkbox] Guide d'installation et de déploiement
+    \item[\checkbox] Documentation utilisateur pour le MFA
+    \item[\checkbox] Rapport de tests et validation
+\end{itemize}
+
+\subsection{Artefacts Techniques}
+
+\begin{itemize}
+    \item[\checkbox] Dépôt Git structuré avec README
+    \item[\checkbox] Dockerfiles et docker-compose.yml
+    \item[\checkbox] Manifests Kubernetes/OpenShift
+    \item[\checkbox] Scripts d'automatisation (build, deploy, backup)
+    \item[\checkbox] Fichiers de configuration (.env, configmaps)
+\end{itemize}
+
+% ============================================================================
+\section*{Conclusion}
+% ============================================================================
+\addcontentsline{toc}{section}{Conclusion}
+
+Ce document établit les bases de l'architecture pour le projet ERP conteneurisé. La stratégie de déploiement en trois environnements permet une validation progressive et sécurisée avant la mise en production.
+
+Les prochaines étapes consisteront à implémenter cette architecture en commençant par l'environnement de développement, puis en progressant vers la conteneurisation et l'orchestration sur OpenShift.
+
+\vspace{1cm}
+
+\begin{center}
+\rule{0.5\textwidth}{0.4pt}\\[0.5cm]
+\textit{Document rédigé par Omar Zairi \& Farah Jamoussi}\\[0.2cm]
+\textit{\today}
+\end{center}
+
+\end{document}
