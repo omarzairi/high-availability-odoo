@@ -1,0 +1,55 @@
+# Odoo ERP - Transport Company (starter)
+# DB runs in Docker. Log in first: docker login
+# postgres:15 (Debian) used instead of alpine - compatible with hardened host
+
+services:
+  db:
+    image: postgres:15
+    container_name: odoo-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: odoo
+      POSTGRES_USER: odoo
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    volumes:
+      - ./postgres/data:/var/lib/postgresql/data:z
+      - ./postgres/backups:/backups:z
+    networks:
+      - odoo-net
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U odoo -d odoo"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    security_opt:
+      - no-new-privileges:true
+
+  odoo:
+    image: odoo:17.0
+    container_name: odoo-app
+    restart: unless-stopped
+    user: "0:0"
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      HOST: db
+      PORT: 5432
+      USER: odoo
+      PASSWORD: ${POSTGRES_PASSWORD}
+    volumes:
+      - ./config:/etc/odoo:z
+      - ./addons:/mnt/extra-addons:z
+      - ./data:/var/lib/odoo:z
+      - ./logs:/var/log/odoo:z
+    ports:
+      - "8069:8069"
+      - "8072:8072"
+    networks:
+      - odoo-net
+    security_opt:
+      - no-new-privileges:true
+
+networks:
+  odoo-net:
+    driver: bridge

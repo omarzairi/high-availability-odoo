@@ -1,0 +1,34 @@
+# Secrets
+.env
+
+# PostgreSQL data
+postgres/data/
+
+# Odoo runtime data
+data/
+logs/
+
+# Backups
+backups/
+postgres/backups/
+
+# Python
+*.pyc
+*.pyo
+__pycache__/
+*.egg-info/
+
+# TLS certificates (generated, not committed)
+nginx/certs/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Docker build context exclusions are in .dockerignore
