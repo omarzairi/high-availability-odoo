@@ -1,0 +1,20 @@
+apiVersion: route.openshift.io/v1
+kind: Route
+metadata:
+  name: fly-erp
+  labels:
+    app.kubernetes.io/name: nginx
+    app.kubernetes.io/part-of: fly-erp
+  annotations:
+    haproxy.router.openshift.io/timeout: 720s
+spec:
+  host: fly-erp.apps.aro.fly-transport.com
+  to:
+    kind: Service
+    name: nginx
+    weight: 100
+  port:
+    targetPort: http
+  tls:
+    termination: edge
+    insecureEdgeTerminationPolicy: Redirect

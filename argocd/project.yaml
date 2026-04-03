@@ -1,0 +1,20 @@
+apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata:
+  name: fly-erp
+  namespace: argocd
+spec:
+  description: FLY Transport ERP — Odoo deployment project
+  sourceRepos:
+    - "https://github.com/zairiomar/odoo-erp.git"
+  destinations:
+    - namespace: fly-erp
+      server: https://kubernetes.default.svc
+    - namespace: fly-erp
+      server: "*"
+  clusterResourceWhitelist:
+    - group: ""
+      kind: Namespace
+  namespaceResourceWhitelist:
+    - group: "*"
+      kind: "*"

@@ -1,0 +1,35 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: fly-erp-validation
+  namespace: argocd
+  labels:
+    app.kubernetes.io/part-of: fly-erp
+    environment: validation
+  finalizers:
+    - resources-finalizer.argocd.argoproj.io
+spec:
+  project: fly-erp
+  source:
+    repoURL: https://github.com/zairiomar/odoo-erp.git
+    targetRevision: main
+    path: k8s-openshift/overlays/crc
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: fly-erp
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+      allowEmpty: false
+    syncOptions:
+      - CreateNamespace=true
+      - PrunePropagationPolicy=foreground
+      - PruneLast=true
+    retry:
+      limit: 3
+      backoff:
+        duration: 5s
+        factor: 2
+        maxDuration: 3m
+  revisionHistoryLimit: 5

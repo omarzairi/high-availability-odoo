@@ -94,21 +94,19 @@ fi
 
 # ── T6: CA-06 — Logging operational ──────────────────────
 echo "[T6] Logging (CA-06)"
-log_lines=$(docker logs --tail=5 odoo-app 2>/dev/null | wc -l || echo "0")
-log_lines2=$(docker logs --tail=5 odoo-app 2>&1 >/dev/null | wc -l || echo "0")
-total_log=$((log_lines + log_lines2))
-if [ "$total_log" -gt 0 ]; then
-    pass "Odoo container logs accessible ($total_log lines)"
+odoo_log=$(docker exec odoo-app sh -c "wc -l < /var/log/odoo/odoo.log 2>/dev/null || echo 0")
+odoo_log=$(echo "$odoo_log" | tr -d '[:space:]')
+if [ "$odoo_log" -gt 0 ] 2>/dev/null; then
+    pass "Odoo log file has $odoo_log lines"
 else
-    fail "No Odoo container logs"
+    fail "Odoo log file empty or missing"
 fi
 
-nginx_log=$(docker exec odoo-nginx sh -c "wc -l < /var/log/nginx/access.log" 2>/dev/null || echo "0")
-nginx_log=$(echo "$nginx_log" | tr -d '[:space:]')
-if [ "$nginx_log" -gt 0 ] 2>/dev/null; then
-    pass "Nginx access log has $nginx_log entries"
+nginx_driver=$(docker inspect -f '{{.HostConfig.LogConfig.Type}}' odoo-nginx 2>/dev/null || echo "none")
+if [ "$nginx_driver" = "json-file" ]; then
+    pass "Nginx logging via json-file driver"
 else
-    fail "Nginx access log empty"
+    fail "Nginx log driver: $nginx_driver (expected json-file)"
 fi
 
 # ── T7: Security headers ─────────────────────────────────

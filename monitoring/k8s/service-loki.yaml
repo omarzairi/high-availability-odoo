@@ -1,0 +1,15 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: loki
+  labels:
+    app.kubernetes.io/name: loki
+    app.kubernetes.io/part-of: fly-erp
+spec:
+  type: ClusterIP
+  ports:
+    - port: 3100
+      targetPort: http
+      name: http
+  selector:
+    app.kubernetes.io/name: loki

@@ -1,0 +1,16 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+namespace: fly-erp
+
+resources:
+  - deployment-loki.yaml
+  - deployment-grafana.yaml
+  - daemonset-promtail.yaml
+  - service-loki.yaml
+  - service-grafana.yaml
+  - configmap-loki.yaml
+  - configmap-promtail.yaml
+  - configmap-grafana-datasources.yaml
+  - pvc-loki.yaml
+  - pvc-grafana.yaml
