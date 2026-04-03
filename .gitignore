@@ -32,3 +32,5 @@ nginx/certs/
 Thumbs.db
 
 # Docker build context exclusions are in .dockerignore
+
+document_1_validation/

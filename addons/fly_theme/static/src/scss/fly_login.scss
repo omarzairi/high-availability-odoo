@@ -1,0 +1,18 @@
+// ── Login page styling ───────────────────────────────────
+.oe_login_form {
+    .btn-primary {
+        background-color: $fly-teal !important;
+        border-color: $fly-teal !important;
+        &:hover {
+            background-color: $fly-teal-dark !important;
+            border-color: $fly-teal-dark !important;
+        }
+    }
+}
+
+.oe_single_form_container {
+    a {
+        color: $fly-teal;
+        &:hover { color: $fly-teal-dark; }
+    }
+}

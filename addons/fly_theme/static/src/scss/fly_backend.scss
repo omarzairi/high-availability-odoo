@@ -1,0 +1,96 @@
+// ── Navbar ────────────────────────────────────────────────
+.o_main_navbar {
+    background-color: $fly-black !important;
+
+    .o_menu_brand,
+    .o_menu_toggle,
+    > .o_nav_entry > a,
+    > .o_nav_entry > button,
+    .dropdown-toggle {
+        color: #fff !important;
+    }
+
+    .o_menu_brand:hover,
+    > .o_nav_entry > a:hover,
+    > .o_nav_entry > button:hover,
+    .dropdown-toggle:hover {
+        color: $fly-teal-light !important;
+        background-color: rgba($fly-teal, 0.15) !important;
+    }
+
+    .o_menu_toggle:hover {
+        color: $fly-teal-light !important;
+    }
+}
+
+// ── Primary buttons & links ──────────────────────────────
+.btn-primary {
+    background-color: $fly-teal !important;
+    border-color: $fly-teal !important;
+    color: #fff !important;
+
+    &:hover, &:focus, &:active {
+        background-color: $fly-teal-dark !important;
+        border-color: $fly-teal-dark !important;
+    }
+}
+
+a {
+    color: $fly-teal;
+    &:hover { color: $fly-teal-dark; }
+}
+
+// ── Statusbar pills ──────────────────────────────────────
+.o_statusbar_status {
+    .o_arrow_button.btn:not(.disabled).o_arrow_button_current {
+        color: #fff;
+        background-color: $fly-teal;
+        &::after { border-left-color: $fly-teal; }
+    }
+}
+
+// ── Left app menu / sidebar ──────────────────────────────
+.o_home_menu_background {
+    background-color: $fly-dark !important;
+}
+
+.o_apps .o_app:hover .o_caption {
+    color: $fly-teal-light;
+}
+
+// ── Selection highlights ─────────────────────────────────
+.o_list_view .o_data_row.o_list_record_selector .o_list_record_selector_checkbox:checked ~ * {
+    background-color: rgba($fly-teal, 0.08);
+}
+
+// ── Kanban state colors ──────────────────────────────────
+.badge.text-bg-success, .badge.bg-success {
+    background-color: $fly-teal !important;
+}
+
+// ── Control panel breadcrumb ─────────────────────────────
+.o_control_panel .breadcrumb-item a {
+    color: $fly-teal;
+    &:hover { color: $fly-teal-dark; }
+}
+
+// ── Form view header ────────────────────────────────────
+.o_form_view .o_form_statusbar {
+    border-bottom-color: rgba($fly-teal, 0.2);
+}
+
+// ── Chatter ──────────────────────────────────────────────
+.o_Message_prettyBody a {
+    color: $fly-teal;
+}
+
+// ── Checkbox accent ──────────────────────────────────────
+.form-check-input:checked {
+    background-color: $fly-teal;
+    border-color: $fly-teal;
+}
+
+// ── Subtle background tint for content area ──────────────
+.o_action_manager > .o_action {
+    background-color: $fly-gray;
+}

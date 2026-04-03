@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="transport_fuel_log_view_form" model="ir.ui.view">
+        <field name="name">transport.fuel.log.form</field>
+        <field name="model">transport.fuel.log</field>
+        <field name="arch" type="xml">
+            <form string="Fuel Log">
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="date"/>
+                            <field name="vehicle_id"/>
+                            <field name="driver_id"/>
+                            <field name="delivery_order_id"/>
+                        </group>
+                        <group>
+                            <field name="liters"/>
+                            <field name="price_per_liter"/>
+                            <field name="cost"/>
+                            <field name="odometer"/>
+                            <field name="station"/>
+                        </group>
+                    </group>
+                    <field name="notes" placeholder="Notes..."/>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="transport_fuel_log_view_list" model="ir.ui.view">
+        <field name="name">transport.fuel.log.list</field>
+        <field name="model">transport.fuel.log</field>
+        <field name="arch" type="xml">
+            <tree>
+                <field name="date"/>
+                <field name="vehicle_id"/>
+                <field name="driver_id"/>
+                <field name="delivery_order_id" optional="show"/>
+                <field name="liters"/>
+                <field name="price_per_liter"/>
+                <field name="cost" sum="Total Cost"/>
+                <field name="odometer"/>
+                <field name="station"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="transport_fuel_log_action" model="ir.actions.act_window">
+        <field name="name">Fuel Logs</field>
+        <field name="res_model">transport.fuel.log</field>
+        <field name="view_mode">tree,form</field>
+    </record>
+</odoo>

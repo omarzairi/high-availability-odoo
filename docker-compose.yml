@@ -46,7 +46,7 @@ services:
         condition: service_healthy
     environment:
       HOST: db
-      PORT: "5432"
+      PORT: "5432:5432"
       USER: odoo
       PASSWORD: ${POSTGRES_PASSWORD}
     volumes:

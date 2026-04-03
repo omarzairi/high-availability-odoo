@@ -1,0 +1,7 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_transport_route_user,transport.route.user,model_transport_route,group_transport_user,1,0,0,0
+access_transport_route_manager,transport.route.manager,model_transport_route,group_transport_manager,1,1,1,1
+access_transport_delivery_order_user,transport.delivery.order.user,model_transport_delivery_order,group_transport_user,1,1,1,0
+access_transport_delivery_order_manager,transport.delivery.order.manager,model_transport_delivery_order,group_transport_manager,1,1,1,1
+access_transport_fuel_log_user,transport.fuel.log.user,model_transport_fuel_log,group_transport_user,1,1,1,0
+access_transport_fuel_log_manager,transport.fuel.log.manager,model_transport_fuel_log,group_transport_manager,1,1,1,1

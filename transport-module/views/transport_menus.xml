@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <menuitem id="transport_menu_root"
+              name="Transport"
+              sequence="45"
+              web_icon="transport_management,static/description/icon.png"
+              groups="group_transport_user"/>
+
+    <menuitem id="transport_menu_dashboard"
+              name="Dashboard"
+              parent="transport_menu_root"
+              action="transport_dashboard_action"
+              sequence="1"/>
+
+    <menuitem id="transport_menu_operations"
+              name="Operations"
+              parent="transport_menu_root"
+              sequence="10"/>
+
+    <menuitem id="transport_menu_delivery_orders"
+              name="Delivery Orders"
+              parent="transport_menu_operations"
+              action="transport_delivery_order_action"
+              sequence="1"/>
+
+    <menuitem id="transport_menu_fuel_logs"
+              name="Fuel Logs"
+              parent="transport_menu_operations"
+              action="transport_fuel_log_action"
+              sequence="2"/>
+
+    <menuitem id="transport_menu_config"
+              name="Configuration"
+              parent="transport_menu_root"
+              sequence="90"
+              groups="group_transport_manager"/>
+
+    <menuitem id="transport_menu_routes"
+              name="Routes"
+              parent="transport_menu_config"
+              action="transport_route_action"
+              sequence="1"/>
+</odoo>

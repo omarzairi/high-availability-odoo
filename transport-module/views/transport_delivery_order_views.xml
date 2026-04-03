@@ -1,0 +1,188 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="transport_delivery_order_view_form" model="ir.ui.view">
+        <field name="name">transport.delivery.order.form</field>
+        <field name="model">transport.delivery.order</field>
+        <field name="arch" type="xml">
+            <form string="Delivery Order">
+                <header>
+                    <button name="action_confirm" string="Confirm"
+                            type="object" class="btn-primary"
+                            invisible="state != 'draft'"/>
+                    <button name="action_depart" string="Depart"
+                            type="object" class="btn-primary"
+                            invisible="state != 'confirmed'"/>
+                    <button name="action_deliver" string="Deliver"
+                            type="object" class="btn-primary"
+                            invisible="state != 'in_transit'"/>
+                    <button name="action_cancel" string="Cancel"
+                            type="object"
+                            invisible="state in ('delivered', 'cancelled')"/>
+                    <button name="action_reset_draft" string="Reset to Draft"
+                            type="object"
+                            invisible="state != 'cancelled'"/>
+                    <field name="state" widget="statusbar"
+                           statusbar_visible="draft,confirmed,in_transit,delivered"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1><field name="name" readonly="1"/></h1>
+                    </div>
+                    <group>
+                        <group string="Customer &amp; Route">
+                            <field name="partner_id"/>
+                            <field name="route_id"/>
+                            <field name="origin_city" readonly="1"/>
+                            <field name="destination_city" readonly="1"/>
+                            <field name="distance_km" readonly="1"/>
+                        </group>
+                        <group string="Assignment">
+                            <field name="driver_id"/>
+                            <field name="vehicle_id"/>
+                            <field name="sale_order_id"/>
+                        </group>
+                    </group>
+                    <group>
+                        <group string="Schedule">
+                            <field name="date_planned"/>
+                            <field name="date_departed" readonly="1"/>
+                            <field name="date_delivered" readonly="1"/>
+                        </group>
+                        <group string="Cargo">
+                            <field name="cargo_description"/>
+                            <field name="cargo_weight_kg"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Fuel Logs" name="fuel_logs">
+                            <field name="fuel_log_ids">
+                                <tree editable="bottom">
+                                    <field name="date"/>
+                                    <field name="vehicle_id"/>
+                                    <field name="driver_id"/>
+                                    <field name="liters"/>
+                                    <field name="price_per_liter"/>
+                                    <field name="cost"/>
+                                    <field name="station"/>
+                                </tree>
+                            </field>
+                            <group>
+                                <field name="total_fuel_cost"/>
+                            </group>
+                        </page>
+                        <page string="Notes" name="notes">
+                            <field name="notes" placeholder="Internal notes..."/>
+                        </page>
+                    </notebook>
+                </sheet>
+                <div class="oe_chatter">
+                    <field name="message_follower_ids"/>
+                    <field name="activity_ids"/>
+                    <field name="message_ids"/>
+                </div>
+            </form>
+        </field>
+    </record>
+
+    <record id="transport_delivery_order_view_list" model="ir.ui.view">
+        <field name="name">transport.delivery.order.list</field>
+        <field name="model">transport.delivery.order</field>
+        <field name="arch" type="xml">
+            <tree decoration-info="state == 'draft'"
+                  decoration-warning="state == 'confirmed'"
+                  decoration-success="state == 'in_transit'"
+                  decoration-muted="state == 'cancelled'">
+                <field name="name"/>
+                <field name="partner_id"/>
+                <field name="route_id"/>
+                <field name="driver_id"/>
+                <field name="vehicle_id"/>
+                <field name="date_planned"/>
+                <field name="cargo_weight_kg"/>
+                <field name="state" widget="badge"
+                       decoration-info="state == 'draft'"
+                       decoration-warning="state == 'confirmed'"
+                       decoration-success="state in ('in_transit', 'delivered')"
+                       decoration-danger="state == 'cancelled'"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="transport_delivery_order_view_kanban" model="ir.ui.view">
+        <field name="name">transport.delivery.order.kanban</field>
+        <field name="model">transport.delivery.order</field>
+        <field name="arch" type="xml">
+            <kanban default_group_by="state" class="o_kanban_small_column">
+                <field name="name"/>
+                <field name="partner_id"/>
+                <field name="route_id"/>
+                <field name="driver_id"/>
+                <field name="vehicle_id"/>
+                <field name="state"/>
+                <field name="date_planned"/>
+                <templates>
+                    <t t-name="kanban-box">
+                        <div class="oe_kanban_card oe_kanban_global_click">
+                            <div class="oe_kanban_content">
+                                <strong><field name="name"/></strong>
+                                <div><field name="partner_id"/></div>
+                                <div class="text-muted"><field name="route_id"/></div>
+                                <div t-if="record.driver_id.value">
+                                    Driver: <field name="driver_id"/>
+                                </div>
+                                <div t-if="record.vehicle_id.value">
+                                    Vehicle: <field name="vehicle_id"/>
+                                </div>
+                                <div class="text-muted">
+                                    <field name="date_planned" widget="date"/>
+                                </div>
+                            </div>
+                        </div>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <record id="transport_delivery_order_view_search" model="ir.ui.view">
+        <field name="name">transport.delivery.order.search</field>
+        <field name="model">transport.delivery.order</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="partner_id"/>
+                <field name="driver_id"/>
+                <field name="vehicle_id"/>
+                <field name="route_id"/>
+                <filter name="draft" string="Draft" domain="[('state', '=', 'draft')]"/>
+                <filter name="confirmed" string="Confirmed" domain="[('state', '=', 'confirmed')]"/>
+                <filter name="in_transit" string="In Transit" domain="[('state', '=', 'in_transit')]"/>
+                <filter name="delivered" string="Delivered" domain="[('state', '=', 'delivered')]"/>
+                <separator/>
+                <filter name="today" string="Today" domain="[('date_planned', '>=', datetime.datetime.combine(context_today(), datetime.time(0,0,0))), ('date_planned', '&lt;', datetime.datetime.combine(context_today() + relativedelta(days=1), datetime.time(0,0,0)))]"/>
+                <group expand="0" string="Group By">
+                    <filter name="group_state" string="State" context="{'group_by': 'state'}"/>
+                    <filter name="group_driver" string="Driver" context="{'group_by': 'driver_id'}"/>
+                    <filter name="group_route" string="Route" context="{'group_by': 'route_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="transport_delivery_order_action" model="ir.actions.act_window">
+        <field name="name">Delivery Orders</field>
+        <field name="res_model">transport.delivery.order</field>
+        <field name="view_mode">kanban,tree,form</field>
+        <field name="search_view_id" ref="transport_delivery_order_view_search"/>
+        <field name="context">{'search_default_group_state': 1}</field>
+    </record>
+
+    <record id="transport_dashboard_action" model="ir.actions.act_window">
+        <field name="name">Dashboard</field>
+        <field name="res_model">transport.delivery.order</field>
+        <field name="view_mode">kanban,tree,form</field>
+        <field name="search_view_id" ref="transport_delivery_order_view_search"/>
+        <field name="context">{'search_default_group_state': 1}</field>
+        <field name="domain">[('state', 'not in', ['cancelled'])]</field>
+    </record>
+</odoo>

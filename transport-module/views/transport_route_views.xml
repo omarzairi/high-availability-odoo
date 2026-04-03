@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="transport_route_view_form" model="ir.ui.view">
+        <field name="name">transport.route.form</field>
+        <field name="model">transport.route</field>
+        <field name="arch" type="xml">
+            <form string="Route">
+                <sheet>
+                    <div class="oe_title">
+                        <h1><field name="name" placeholder="Route Name"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="origin_city"/>
+                            <field name="destination_city"/>
+                            <field name="distance_km"/>
+                        </group>
+                        <group>
+                            <field name="estimated_duration" widget="float_time"/>
+                            <field name="toll_cost"/>
+                            <field name="fuel_cost_estimate"/>
+                            <field name="active" invisible="1"/>
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="transport_route_view_list" model="ir.ui.view">
+        <field name="name">transport.route.list</field>
+        <field name="model">transport.route</field>
+        <field name="arch" type="xml">
+            <tree>
+                <field name="name"/>
+                <field name="origin_city"/>
+                <field name="destination_city"/>
+                <field name="distance_km"/>
+                <field name="estimated_duration" widget="float_time"/>
+                <field name="toll_cost"/>
+                <field name="fuel_cost_estimate"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="transport_route_action" model="ir.actions.act_window">
+        <field name="name">Routes</field>
+        <field name="res_model">transport.route</field>
+        <field name="view_mode">tree,form</field>
+    </record>
+</odoo>
