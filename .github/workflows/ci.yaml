@@ -57,13 +57,11 @@ jobs:
           POSTGRES_PASSWORD=ci-test-password-12345
           ODOO_ADMIN_PASSWD=ci-admin-password-12345
           EOF
-
+          sed -i 's/^[[:space:]]*//' .env
           mkdir -p nginx/certs config addons data logs postgres/data postgres/backups
-
           openssl req -x509 -nodes -days 1 -newkey rsa:2048 \
             -keyout nginx/certs/odoo.key -out nginx/certs/odoo.crt \
             -subj "/CN=localhost" 2>/dev/null
-
           cat > config/odoo.conf << 'CONF'
           [options]
           db_host = db
@@ -81,38 +79,48 @@ jobs:
           list_db = False
           workers = 0
           CONF
+          sed -i 's/^[[:space:]]*//' config/odoo.conf
+          echo "--- .env ---"
+          cat .env
+          echo "--- odoo.conf ---"
+          cat config/odoo.conf
 
       - name: Build Docker image
         run: docker compose build odoo
 
-      - name: Start stack and initialize Odoo
+      - name: Initialize database
         run: |
           docker compose up -d db
           echo "Waiting for PostgreSQL..."
-          for i in $(seq 1 15); do
+          for _attempt in $(seq 1 30); do
             if docker compose exec -T db pg_isready -U odoo -d odoo >/dev/null 2>&1; then
-              echo "PostgreSQL ready"; break
+              echo "PostgreSQL ready after ${_attempt}s"; break
             fi
             sleep 2
           done
 
-          docker compose up -d odoo
-          echo "Initializing Odoo base modules (this takes ~60-90s)..."
-          docker compose exec -T odoo odoo \
+          echo "Initializing Odoo (base + auth_totp)..."
+          docker compose run --rm -e HOST=db -e USER=odoo \
+            -e "PASSWORD=ci-test-password-12345" \
+            odoo odoo \
             -c /etc/odoo/odoo.conf -d odoo -i base,auth_totp \
-            --stop-after-init --without-demo=all --http-port=8099 2>&1 | tail -5
+            --stop-after-init --without-demo=all --no-http 2>&1 | tail -20
 
-          docker compose up -d nginx
-          sleep 10
+          echo "Verifying init..."
+          docker compose exec -T db psql -U odoo -d odoo -tAc \
+            "SELECT count(*) FROM ir_module_module WHERE state='installed';" || true
 
-      - name: Wait for Odoo health
+      - name: Start full stack
         run: |
-          for i in $(seq 1 5); do
-            if curl -sf http://localhost:80/web/health > /dev/null 2>&1; then
-              echo "Odoo healthy after ${i}0s"; break
+          docker compose up -d
+          echo "Waiting for Odoo to be ready..."
+          for _attempt in $(seq 1 24); do
+            code=$(docker compose exec -T odoo curl -sf -o /dev/null -w '%{http_code}' http://localhost:8069/web/health 2>/dev/null || echo "000")
+            if [ "$code" = "200" ]; then
+              echo "Odoo healthy after $((_attempt * 5))s"; break
             fi
-            echo "Waiting... (${i}0s)"
-            sleep 10
+            echo "Waiting... ($((_attempt * 5))s) [status=$code]"
+            sleep 5
           done
 
       - name: Run integration tests
