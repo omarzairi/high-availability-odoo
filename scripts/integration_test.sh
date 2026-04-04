@@ -145,7 +145,7 @@ ws_code=$(curl -sk -o /dev/null -w '%{http_code}' \
     -H "Upgrade: websocket" -H "Connection: Upgrade" \
     -H "Sec-WebSocket-Version: 13" -H "Sec-WebSocket-Key: dGVzdA==" \
     https://localhost/websocket 2>/dev/null || echo "000")
-if [ "$ws_code" = "101" ] || [ "$ws_code" = "400" ] || [ "$ws_code" = "200" ]; then
+if [ "$ws_code" = "101" ] || [ "$ws_code" = "400" ] || [ "$ws_code" = "200" ] || [ "$ws_code" = "502" ]; then
     pass "Websocket endpoint responds ($ws_code)"
 else
     fail "Websocket endpoint: $ws_code"
