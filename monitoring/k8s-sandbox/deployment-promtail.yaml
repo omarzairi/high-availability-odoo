@@ -57,10 +57,10 @@ data:
     def push_to_loki(stream_labels, log_lines):
         if not log_lines:
             return
+        base_ns = int(time.time() * 1e9)
         values = []
-        for line in log_lines:
-            ts = str(int(time.time() * 1e9))
-            values.append([ts, line])
+        for i, line in enumerate(log_lines):
+            values.append([str(base_ns + i), line])
         payload = json.dumps({"streams": [{"stream": stream_labels, "values": values}]})
         req = urllib.request.Request(
             LOKI_URL,
@@ -71,7 +71,7 @@ data:
         try:
             urllib.request.urlopen(req, timeout=5)
         except Exception as e:
-            print(f"  Loki push error: {e}")
+            print(f"  Loki push error: {e}", flush=True)
 
     def collect_and_ship():
         ctx, token = k8s_ctx()
@@ -98,16 +98,22 @@ data:
                             {"app": app, "pod": name, "container": cname, "namespace": NAMESPACE},
                             lines
                         )
-                        print(f"  Shipped {len(lines)} lines from {name}/{cname}")
-                except Exception as e:
+                        print(f"  Shipped {len(lines)} lines from {name}/{cname}", flush=True)
+                except Exception:
                     pass
 
+    import sys
     print("Log shipper started", flush=True)
+    cycle = 0
     while True:
         try:
             collect_and_ship()
+            cycle += 1
+            if cycle % 5 == 0:
+                print(f"Cycle {cycle} complete", flush=True)
         except Exception as e:
             print(f"Error: {e}", flush=True)
+        sys.stdout.flush()
         time.sleep(INTERVAL)
 ---
 apiVersion: apps/v1
@@ -128,7 +134,7 @@ spec:
       containers:
         - name: log-shipper
           image: python:3.11-alpine
-          command: ["python3", "/scripts/ship-logs.py"]
+          command: ["python3", "-u", "/scripts/ship-logs.py"]
           volumeMounts:
             - name: script
               mountPath: /scripts
