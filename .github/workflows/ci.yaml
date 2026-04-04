@@ -51,27 +51,65 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Create test .env
+      - name: Create CI environment
         run: |
           cat > .env << 'EOF'
           POSTGRES_PASSWORD=ci-test-password-12345
           ODOO_ADMIN_PASSWD=ci-admin-password-12345
           EOF
 
+          mkdir -p nginx/certs config addons data logs postgres/data postgres/backups
+
+          openssl req -x509 -nodes -days 1 -newkey rsa:2048 \
+            -keyout nginx/certs/odoo.key -out nginx/certs/odoo.crt \
+            -subj "/CN=localhost" 2>/dev/null
+
+          cat > config/odoo.conf << 'CONF'
+          [options]
+          db_host = db
+          db_port = 5432
+          db_user = odoo
+          db_password = ci-test-password-12345
+          http_port = 8069
+          gevent_port = 8072
+          proxy_mode = True
+          addons_path = /mnt/extra-addons,/usr/lib/python3/dist-packages/odoo/addons
+          data_dir = /var/lib/odoo
+          logfile = /var/log/odoo/odoo.log
+          log_level = info
+          admin_passwd = ci-admin-password-12345
+          list_db = False
+          workers = 0
+          CONF
+
       - name: Build Docker image
         run: docker compose build odoo
 
-      - name: Start stack
+      - name: Start stack and initialize Odoo
         run: |
-          docker compose up -d
-          sleep 30
+          docker compose up -d db
+          echo "Waiting for PostgreSQL..."
+          for i in $(seq 1 15); do
+            if docker compose exec -T db pg_isready -U odoo -d odoo >/dev/null 2>&1; then
+              echo "PostgreSQL ready"; break
+            fi
+            sleep 2
+          done
+
+          docker compose up -d odoo
+          echo "Initializing Odoo base modules (this takes ~60-90s)..."
+          docker compose exec -T odoo odoo \
+            -c /etc/odoo/odoo.conf -d odoo -i base,auth_totp \
+            --stop-after-init --without-demo=all --http-port=8099 2>&1 | tail -5
+
+          docker compose up -d nginx
+          sleep 10
 
       - name: Wait for Odoo health
         run: |
-          for i in $(seq 1 30); do
-            if curl -sf http://localhost:8069/web/health > /dev/null 2>&1; then
-              echo "Odoo healthy after ${i}0s"
-              break
+          for i in $(seq 1 5); do
+            if curl -sf http://localhost:80/web/health > /dev/null 2>&1; then
+              echo "Odoo healthy after ${i}0s"; break
             fi
             echo "Waiting... (${i}0s)"
             sleep 10
@@ -82,7 +120,10 @@ jobs:
 
       - name: Collect logs on failure
         if: failure()
-        run: docker compose logs --tail=100
+        run: |
+          docker compose logs --tail=100
+          echo "--- Odoo log file ---"
+          docker exec odoo-app cat /var/log/odoo/odoo.log 2>/dev/null | tail -50 || true
 
       - name: Stop stack
         if: always()
