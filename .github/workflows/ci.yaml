@@ -53,36 +53,15 @@ jobs:
 
       - name: Create CI environment
         run: |
-          cat > .env << 'EOF'
-          POSTGRES_PASSWORD=ci-test-password-12345
-          ODOO_ADMIN_PASSWD=ci-admin-password-12345
-          EOF
-          sed -i 's/^[[:space:]]*//' .env
-          mkdir -p nginx/certs config addons data logs postgres/data postgres/backups
+          printf 'POSTGRES_PASSWORD=ci-test-password-12345\nODOO_ADMIN_PASSWD=ci-admin-password-12345\n' > .env
+          mkdir -p nginx/certs config data logs postgres/data postgres/backups
           openssl req -x509 -nodes -days 1 -newkey rsa:2048 \
             -keyout nginx/certs/odoo.key -out nginx/certs/odoo.crt \
             -subj "/CN=localhost" 2>/dev/null
-          cat > config/odoo.conf << 'CONF'
-          [options]
-          db_host = db
-          db_port = 5432
-          db_user = odoo
-          db_password = ci-test-password-12345
-          http_port = 8069
-          gevent_port = 8072
-          proxy_mode = True
-          addons_path = /mnt/extra-addons,/usr/lib/python3/dist-packages/odoo/addons
-          data_dir = /var/lib/odoo
-          logfile = /var/log/odoo/odoo.log
-          log_level = info
-          admin_passwd = ci-admin-password-12345
-          list_db = False
-          workers = 0
-          CONF
-          sed -i 's/^[[:space:]]*//' config/odoo.conf
-          echo "--- .env ---"
+          printf '[options]\ndb_host = db\ndb_port = 5432\ndb_user = odoo\ndb_password = ci-test-password-12345\nhttp_port = 8069\ngevent_port = 8072\nproxy_mode = True\naddons_path = /mnt/extra-addons,/usr/lib/python3/dist-packages/odoo/addons\ndata_dir = /var/lib/odoo\nlogfile = /var/log/odoo/odoo.log\nlog_level = info\nadmin_passwd = ci-admin-password-12345\nlist_db = False\nworkers = 0\n' > config/odoo.conf
+          echo "=== .env ==="
           cat .env
-          echo "--- odoo.conf ---"
+          echo "=== odoo.conf ==="
           cat config/odoo.conf
 
       - name: Build Docker image
@@ -94,27 +73,33 @@ jobs:
           echo "Waiting for PostgreSQL..."
           for _attempt in $(seq 1 30); do
             if docker compose exec -T db pg_isready -U odoo -d odoo >/dev/null 2>&1; then
-              echo "PostgreSQL ready after ${_attempt}s"; break
+              echo "PostgreSQL ready"; break
             fi
             sleep 2
           done
 
-          echo "Initializing Odoo (base + auth_totp)..."
-          docker compose run --rm -e HOST=db -e USER=odoo \
-            -e "PASSWORD=ci-test-password-12345" \
-            odoo odoo \
-            -c /etc/odoo/odoo.conf -d odoo -i base,auth_totp \
-            --stop-after-init --without-demo=all --no-http 2>&1 | tail -20
+          echo "Initializing Odoo (base + auth_totp) — this takes ~90s..."
+          docker compose run --rm \
+            -e HOST=db -e USER=odoo -e PASSWORD=ci-test-password-12345 \
+            odoo odoo -c /etc/odoo/odoo.conf \
+            -d odoo -i base,auth_totp \
+            --stop-after-init --without-demo=all --no-http
 
-          echo "Verifying init..."
-          docker compose exec -T db psql -U odoo -d odoo -tAc \
-            "SELECT count(*) FROM ir_module_module WHERE state='installed';" || true
+          echo "=== Verifying database init ==="
+          MODULES=$(docker compose exec -T db psql -U odoo -d odoo -tAc \
+            "SELECT count(*) FROM ir_module_module WHERE state='installed';")
+          echo "Installed modules: $MODULES"
+          if [ "$MODULES" -lt 10 ] 2>/dev/null; then
+            echo "ERROR: Database init failed! Dumping Odoo logs..."
+            docker compose logs odoo --tail=50 || true
+            exit 1
+          fi
 
       - name: Start full stack
         run: |
           docker compose up -d
           echo "Waiting for Odoo to be ready..."
-          for _attempt in $(seq 1 24); do
+          for _attempt in $(seq 1 30); do
             code=$(docker compose exec -T odoo curl -sf -o /dev/null -w '%{http_code}' http://localhost:8069/web/health 2>/dev/null || echo "000")
             if [ "$code" = "200" ]; then
               echo "Odoo healthy after $((_attempt * 5))s"; break
