@@ -5,7 +5,6 @@ namespace: omarzairi-dev
 
 resources:
   - configmap-loki.yaml
-  - configmap-promtail.yaml
   - configmap-grafana-datasources.yaml
   - configmap-grafana-dashboards.yaml
   - pvc-loki.yaml

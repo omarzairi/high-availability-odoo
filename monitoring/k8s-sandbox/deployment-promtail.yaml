@@ -24,6 +24,92 @@ subjects:
   - kind: ServiceAccount
     name: promtail
 ---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: log-shipper-script
+data:
+  ship-logs.py: |
+    #!/usr/bin/env python3
+    import json, time, urllib.request, ssl, os
+
+    LOKI_URL = "http://loki:3100/loki/api/v1/push"
+    NAMESPACE = "omarzairi-dev"
+    API = "https://kubernetes.default.svc"
+    TOKEN_PATH = "/var/run/secrets/kubernetes.io/serviceaccount/token"
+    CA_PATH = "/var/run/secrets/kubernetes.io/serviceaccount/ca.crt"
+    INTERVAL = 60
+
+    def k8s_ctx():
+        ctx = ssl.create_default_context(cafile=CA_PATH)
+        with open(TOKEN_PATH) as f:
+            token = f.read().strip()
+        return ctx, token
+
+    def k8s_get(path, ctx, token):
+        req = urllib.request.Request(
+            f"{API}{path}",
+            headers={"Authorization": f"Bearer {token}"}
+        )
+        with urllib.request.urlopen(req, context=ctx, timeout=10) as r:
+            return r.read().decode()
+
+    def push_to_loki(stream_labels, log_lines):
+        if not log_lines:
+            return
+        values = []
+        for line in log_lines:
+            ts = str(int(time.time() * 1e9))
+            values.append([ts, line])
+        payload = json.dumps({"streams": [{"stream": stream_labels, "values": values}]})
+        req = urllib.request.Request(
+            LOKI_URL,
+            data=payload.encode(),
+            headers={"Content-Type": "application/json"},
+            method="POST"
+        )
+        try:
+            urllib.request.urlopen(req, timeout=5)
+        except Exception as e:
+            print(f"  Loki push error: {e}")
+
+    def collect_and_ship():
+        ctx, token = k8s_ctx()
+        raw = k8s_get(f"/api/v1/namespaces/{NAMESPACE}/pods", ctx, token)
+        pods = json.loads(raw).get("items", [])
+        for pod in pods:
+            name = pod["metadata"]["name"]
+            labels = pod["metadata"].get("labels", {})
+            app = labels.get("app.kubernetes.io/name", "unknown")
+            phase = pod.get("status", {}).get("phase", "")
+            if phase not in ("Running", "Succeeded"):
+                continue
+            for c in pod.get("spec", {}).get("containers", []):
+                cname = c["name"]
+                try:
+                    log_text = k8s_get(
+                        f"/api/v1/namespaces/{NAMESPACE}/pods/{name}/log"
+                        f"?container={cname}&sinceSeconds={INTERVAL + 5}&timestamps=false",
+                        ctx, token
+                    )
+                    lines = [l for l in log_text.strip().split("\n") if l]
+                    if lines:
+                        push_to_loki(
+                            {"app": app, "pod": name, "container": cname, "namespace": NAMESPACE},
+                            lines
+                        )
+                        print(f"  Shipped {len(lines)} lines from {name}/{cname}")
+                except Exception as e:
+                    pass
+
+    print("Log shipper started", flush=True)
+    while True:
+        try:
+            collect_and_ship()
+        except Exception as e:
+            print(f"Error: {e}", flush=True)
+        time.sleep(INTERVAL)
+---
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -40,16 +126,12 @@ spec:
     spec:
       serviceAccountName: promtail
       containers:
-        - name: promtail
-          image: grafana/promtail:2.9.4
-          args:
-            - -config.file=/etc/promtail/config.yaml
-          ports:
-            - containerPort: 9080
-              name: http
+        - name: log-shipper
+          image: python:3.11-alpine
+          command: ["python3", "/scripts/ship-logs.py"]
           volumeMounts:
-            - name: config
-              mountPath: /etc/promtail
+            - name: script
+              mountPath: /scripts
           resources:
             requests:
               cpu: 25m
@@ -60,6 +142,7 @@ spec:
           securityContext:
             allowPrivilegeEscalation: false
       volumes:
-        - name: config
+        - name: script
           configMap:
-            name: promtail-config
+            name: log-shipper-script
+            defaultMode: 0755
