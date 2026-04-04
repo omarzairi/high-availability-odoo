@@ -17,9 +17,11 @@ resources:
   - service-nginx.yaml
   - route.yaml
 
-commonLabels:
-  app.kubernetes.io/managed-by: kustomize
-  app.kubernetes.io/part-of: fly-erp
+labels:
+  - pairs:
+      app.kubernetes.io/managed-by: kustomize
+      app.kubernetes.io/part-of: fly-erp
+    includeSelectors: false
 
 images:
   - name: ghcr.io/omarzairi/fly-erp-odoo
