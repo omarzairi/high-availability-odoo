@@ -60,9 +60,9 @@ k8s-openshift/
 
 2. Push the Odoo Docker image to GHCR:
    ```bash
-   docker login ghcr.io -u zairiomar
-   docker tag odoo-erp-odoo ghcr.io/zairiomar/fly-erp-odoo:validation
-   docker push ghcr.io/zairiomar/fly-erp-odoo:validation
+   docker login ghcr.io -u omarzairi
+   docker tag odoo-erp-odoo ghcr.io/omarzairi/fly-erp-odoo:validation
+   docker push ghcr.io/omarzairi/fly-erp-odoo:validation
    ```
 
 ### Deploy
@@ -101,8 +101,8 @@ oc get route -n fly-erp
 3. Production secrets updated in `overlays/aro/patch-secret.yaml`
 4. Image tagged and pushed as `production`:
    ```bash
-   docker tag odoo-erp-odoo ghcr.io/zairiomar/fly-erp-odoo:production
-   docker push ghcr.io/zairiomar/fly-erp-odoo:production
+   docker tag odoo-erp-odoo ghcr.io/omarzairi/fly-erp-odoo:production
+   docker push ghcr.io/omarzairi/fly-erp-odoo:production
    ```
 
 ### Deploy

@@ -11,7 +11,7 @@ metadata:
 spec:
   project: fly-erp
   source:
-    repoURL: https://github.com/zairiomar/odoo-erp.git
+    repoURL: https://github.com/omarzairi/high-availability-odoo.git
     targetRevision: main
     path: k8s-openshift/overlays/aro
   destination:

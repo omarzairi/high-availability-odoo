@@ -14,5 +14,5 @@ patches:
   - path: patch-secret.yaml
 
 images:
-  - name: ghcr.io/zairiomar/fly-erp-odoo
+  - name: ghcr.io/omarzairi/fly-erp-odoo
     newTag: production

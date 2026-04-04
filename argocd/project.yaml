@@ -6,7 +6,7 @@ metadata:
 spec:
   description: FLY Transport ERP — Odoo deployment project
   sourceRepos:
-    - "https://github.com/zairiomar/odoo-erp.git"
+    - "https://github.com/omarzairi/high-availability-odoo.git"
   destinations:
     - namespace: fly-erp
       server: https://kubernetes.default.svc

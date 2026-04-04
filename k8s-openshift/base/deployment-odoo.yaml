@@ -42,7 +42,7 @@ spec:
             allowPrivilegeEscalation: false
       containers:
         - name: odoo
-          image: ghcr.io/zairiomar/fly-erp-odoo:latest
+          image: ghcr.io/omarzairi/fly-erp-odoo:latest
           ports:
             - containerPort: 8069
               name: http

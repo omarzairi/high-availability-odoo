@@ -55,7 +55,7 @@
 
 ```bash
 # Clone the repository
-git clone https://github.com/zairiomar/odoo-erp.git
+git clone https://github.com/omarzairi/high-availability-odoo.git
 cd odoo-erp
 
 # Create environment file
@@ -141,9 +141,9 @@ oc login -u kubeadmin https://api.crc.testing:6443
 
 ```bash
 # On the Rocky Linux VM
-docker login ghcr.io -u zairiomar
-docker tag odoo-erp-odoo ghcr.io/zairiomar/fly-erp-odoo:validation
-docker push ghcr.io/zairiomar/fly-erp-odoo:validation
+docker login ghcr.io -u omarzairi
+docker tag odoo-erp-odoo ghcr.io/omarzairi/fly-erp-odoo:validation
+docker push ghcr.io/omarzairi/fly-erp-odoo:validation
 ```
 
 ### 3.3 Deploy
@@ -185,8 +185,8 @@ bash k8s-openshift/scripts/provision-aro.sh
 1. Update `k8s-openshift/overlays/aro/patch-secret.yaml` with production passwords
 2. Push production image:
    ```bash
-   docker tag odoo-erp-odoo ghcr.io/zairiomar/fly-erp-odoo:production
-   docker push ghcr.io/zairiomar/fly-erp-odoo:production
+   docker tag odoo-erp-odoo ghcr.io/omarzairi/fly-erp-odoo:production
+   docker push ghcr.io/omarzairi/fly-erp-odoo:production
    ```
 
 ### 4.3 Deploy

@@ -26,7 +26,7 @@ if ! oc get secret ghcr-pull-secret -n "$NAMESPACE" &>/dev/null; then
     read -rs GITHUB_TOKEN
     oc create secret docker-registry ghcr-pull-secret \
         --docker-server=ghcr.io \
-        --docker-username=zairiomar \
+        --docker-username=omarzairi \
         --docker-password="$GITHUB_TOKEN" \
         -n "$NAMESPACE" || true
     oc secrets link default ghcr-pull-secret --for=pull -n "$NAMESPACE" || true
