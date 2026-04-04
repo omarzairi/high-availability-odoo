@@ -59,10 +59,16 @@ data:
           "type": "timeseries",
           "datasource": { "type": "loki", "uid": "loki" },
           "gridPos": { "h": 8, "w": 12, "x": 0, "y": 20 },
+          "options": { "tooltip": { "mode": "single" } },
+          "fieldConfig": {
+            "defaults": {
+              "noValue": "No errors detected"
+            }
+          },
           "targets": [
             {
-              "expr": "sum(rate({app=\"odoo\"} |= \"ERROR\" [5m]))",
-              "legendFormat": "Errors/s",
+              "expr": "sum by (app) (count_over_time({app=\"odoo\"} |= \"ERROR\" [5m]))",
+              "legendFormat": "Errors / 5m",
               "refId": "A"
             }
           ]
@@ -74,7 +80,7 @@ data:
           "gridPos": { "h": 8, "w": 12, "x": 12, "y": 20 },
           "targets": [
             {
-              "expr": "{pod=~\"postgresql.*\"}",
+              "expr": "{app=\"postgresql\"}",
               "refId": "A"
             }
           ]
