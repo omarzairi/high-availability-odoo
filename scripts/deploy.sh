@@ -34,7 +34,7 @@ $COMPOSE up -d --remove-orphans
 # 4. Wait for health checks
 echo ""
 echo "[4/5] Waiting for services to be healthy..."
-for i in $(seq 1 30); do
+for _attempt in $(seq 1 30); do
     if $COMPOSE ps --format json 2>/dev/null | python3 -c "
 import sys, json
 data = [json.loads(l) for l in sys.stdin if l.strip()]
@@ -44,7 +44,7 @@ if unhealthy:
     print(f'Unhealthy: {unhealthy}')
     sys.exit(1)
 if starting:
-    print(f'Starting: {starting}... ({i}/30)')
+    print(f'Starting: {starting}...')
     sys.exit(2)
 print('All services healthy.')
 sys.exit(0)

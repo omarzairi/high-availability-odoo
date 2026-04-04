@@ -6,7 +6,7 @@ set -euo pipefail
 # CA-05 (MFA module), CA-06 (logging).
 
 COMPOSE="docker compose"
-TIMEOUT=120
+export TIMEOUT=120
 PASS=0
 FAIL=0
 TESTS=()
