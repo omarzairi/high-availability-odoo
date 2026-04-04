@@ -10,7 +10,8 @@ COPY mfa-module /mnt/extra-addons/mfa_auth
 COPY transport-module /mnt/extra-addons/transport_management
 COPY theme-module /mnt/extra-addons/fly_theme
 
-RUN chown -R odoo:odoo /mnt/extra-addons
+RUN chown -R odoo:odoo /mnt/extra-addons \
+    && chmod -R a+rX /mnt/extra-addons
 
 USER odoo
 

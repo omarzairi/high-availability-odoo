@@ -1,0 +1,26 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+namespace: omarzairi-dev
+
+resources:
+  - secret.yaml
+  - configmap-odoo.yaml
+  - configmap-nginx.yaml
+  - pvc-postgresql.yaml
+  - pvc-odoo-filestore.yaml
+  - statefulset-postgresql.yaml
+  - deployment-odoo.yaml
+  - deployment-nginx.yaml
+  - service-postgresql.yaml
+  - service-odoo.yaml
+  - service-nginx.yaml
+  - route.yaml
+
+commonLabels:
+  app.kubernetes.io/managed-by: kustomize
+  app.kubernetes.io/part-of: fly-erp
+
+images:
+  - name: ghcr.io/omarzairi/fly-erp-odoo
+    newTag: production
