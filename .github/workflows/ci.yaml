@@ -55,6 +55,7 @@ jobs:
         run: |
           printf 'POSTGRES_PASSWORD=ci-test-password-12345\nODOO_ADMIN_PASSWD=ci-admin-password-12345\n' > .env
           mkdir -p nginx/certs config data logs postgres/data postgres/backups
+          chmod 777 data logs
           openssl req -x509 -nodes -days 1 -newkey rsa:2048 \
             -keyout nginx/certs/odoo.key -out nginx/certs/odoo.crt \
             -subj "/CN=localhost" 2>/dev/null
