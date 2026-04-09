@@ -21,48 +21,15 @@ Client ──HTTPS──▶ Nginx (TLS) ──▶ Odoo 17 ──▶ PostgreSQL 1
 | Validation  | CRC (CodeReady Containers)    | `k8s-openshift/overlays/crc/` |
 | Production  | ARO (Azure Red Hat OpenShift) | `k8s-openshift/overlays/aro/` |
 
-## Project Structure
 
-```
-odoo-erp/
-├── docker/                  # Dockerfiles
-│   └── odoo/Dockerfile
-├── k8s-openshift/           # OpenShift/K8s manifests (Kustomize)
-│   ├── base/                # Shared manifests
-│   ├── overlays/crc/        # CRC validation overlay
-│   └── overlays/aro/        # ARO production overlay
-├── argocd/                  # Argo CD Application CRDs + install
-├── monitoring/              # Loki + Promtail + Prometheus + Grafana
-│   ├── docker/              # Docker Compose monitoring stack
-│   └── k8s/                 # Kubernetes monitoring manifests
-├── config/                  # Odoo server configuration
-├── nginx/                   # Reverse proxy config + TLS certs
-├── native/                  # Native systemd/firewall configs
-├── transport-module/        # Custom transport management module
-├── mfa-module/              # MFA enforcement module
-├── theme-module/            # FLY brand theme (teal + black)
-├── scripts/                 # Automation scripts
-├── docs/                    # Documentation
-│   ├── deployment-guide.md  # Full deployment guide
-│   ├── security-audit.md    # Security audit report
-│   ├── test-report.md       # Test and validation report
-│   ├── mfa-user-guide.md    # End-user MFA guide
-│   └── diagrams/            # Architecture and flow diagrams
-├── .github/workflows/       # GitHub Actions CI/CD
-│   ├── ci.yaml              # Build, test, push
-│   └── promote.yaml         # Tag promotion
-├── docker-compose.yml
-├── .env.example
-└── .gitignore
-```
 
-## Quick Start (Development)
+## Quick Start (Dev)
 
 ```bash
 # 1. Configure
 cp .env.example .env
-# Edit .env with strong passwords (openssl rand -base64 32)
-# Update config/odoo.conf db_password and admin_passwd to match
+# Edit .env with passwords
+# Update config/odoo.conf passwords
 
 # 2. Build and start
 docker compose up -d --build
@@ -70,7 +37,7 @@ docker compose up -d --build
 # 3. Run integration tests
 bash scripts/integration_test.sh
 
-# 4. Access at https://<VM-IP>
+
 ```
 
 ## Custom Modules
