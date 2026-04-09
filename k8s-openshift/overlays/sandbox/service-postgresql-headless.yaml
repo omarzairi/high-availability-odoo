@@ -1,0 +1,20 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: postgresql-headless
+  labels:
+    app.kubernetes.io/name: postgresql
+    app.kubernetes.io/part-of: fly-erp
+spec:
+  type: ClusterIP
+  clusterIP: None
+  selector:
+    cluster-name: fly-erp-pg
+  ports:
+    - port: 5432
+      targetPort: 5432
+      name: postgres
+    - port: 8008
+      targetPort: 8008
+      name: patroni-api
+  publishNotReadyAddresses: true

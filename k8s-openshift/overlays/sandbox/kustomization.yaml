@@ -7,12 +7,18 @@ resources:
   - secret.yaml
   - configmap-odoo.yaml
   - configmap-nginx.yaml
-  - pvc-postgresql.yaml
+  - configmap-patroni.yaml
   - pvc-odoo-filestore.yaml
-  - statefulset-postgresql.yaml
+  - serviceaccount-patroni.yaml
+  - role-patroni.yaml
+  - rolebinding-patroni.yaml
+  - statefulset-postgresql-ha.yaml
   - deployment-odoo.yaml
   - deployment-nginx.yaml
   - service-postgresql.yaml
+  - service-postgresql-headless.yaml
+  - service-postgresql-replica.yaml
+  - service-patroni-dcs.yaml
   - service-odoo.yaml
   - service-nginx.yaml
   - route.yaml

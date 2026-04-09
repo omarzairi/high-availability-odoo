@@ -1,0 +1,17 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: fly-erp-pg
+  labels:
+    app.kubernetes.io/name: postgresql
+    app.kubernetes.io/part-of: fly-erp
+    cluster-name: fly-erp-pg
+spec:
+  clusterIP: None
+  selector:
+    cluster-name: fly-erp-pg
+  publishNotReadyAddresses: true
+  ports:
+    - port: 5432
+      targetPort: 5432
+      name: postgres

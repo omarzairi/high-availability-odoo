@@ -26,10 +26,12 @@ spec:
             - sh
             - -c
             - |
-              until pg_isready -h postgresql -p 5432 -U odoo; do
-                echo "Waiting for PostgreSQL..."
-                sleep 2
+              echo "Waiting for Patroni primary to become ready..."
+              until pg_isready -h postgresql -p 5432 -U odoo 2>/dev/null; do
+                echo "Primary not ready yet, retrying..."
+                sleep 3
               done
+              echo "PostgreSQL primary is ready."
       containers:
         - name: odoo
           image: ghcr.io/omarzairi/fly-erp-odoo:production

@@ -1,0 +1,24 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: patroni-config
+  labels:
+    app.kubernetes.io/name: postgresql
+    app.kubernetes.io/part-of: fly-erp
+data:
+  post_init.sh: |
+    #!/bin/bash
+    set -e
+    echo "Creating Odoo database user and database..."
+    psql -U postgres -d postgres <<-EOSQL
+      DO \$\$
+      BEGIN
+        IF NOT EXISTS (SELECT FROM pg_catalog.pg_roles WHERE rolname = '${ODOO_DB_USER:-odoo}') THEN
+          CREATE ROLE "${ODOO_DB_USER:-odoo}" WITH LOGIN PASSWORD '${ODOO_DB_PASSWORD}' CREATEDB;
+        END IF;
+      END
+      \$\$;
+      SELECT 'CREATE DATABASE odoo OWNER "${ODOO_DB_USER:-odoo}"'
+        WHERE NOT EXISTS (SELECT FROM pg_database WHERE datname = 'odoo')\gexec
+    EOSQL
+    echo "Odoo user and database ready."
