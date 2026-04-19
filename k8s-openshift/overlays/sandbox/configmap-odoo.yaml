@@ -17,7 +17,7 @@ data:
     log_level = info
     log_handler = :INFO
     list_db = False
-    workers = 2
+    workers = 4
     max_cron_threads = 1
     limit_memory_hard = 1610612736
     limit_memory_soft = 1073741824
