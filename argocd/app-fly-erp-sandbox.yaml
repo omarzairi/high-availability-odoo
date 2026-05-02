@@ -1,0 +1,33 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: fly-erp-sandbox
+  namespace: argocd
+  labels:
+    app.kubernetes.io/part-of: fly-erp
+    environment: sandbox
+spec:
+  project: fly-erp
+  source:
+    repoURL: https://github.com/omarzairi/high-availability-odoo.git
+    targetRevision: main
+    path: k8s-openshift/overlays/sandbox
+  destination:
+    # After migrating to a new sandbox, set server to the NEW API URL and namespace to your new dev project.
+    server: https://api.rm3.7wse.p1.openshiftapps.com:6443
+    namespace: omarzairi1-dev
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=false
+      - PrunePropagationPolicy=foreground
+      - PruneLast=true
+    retry:
+      limit: 5
+      backoff:
+        duration: 10s
+        factor: 2
+        maxDuration: 5m
+  revisionHistoryLimit: 10

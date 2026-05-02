@@ -34,7 +34,7 @@ data:
     import json, time, urllib.request, ssl, os
 
     LOKI_URL = "http://loki:3100/loki/api/v1/push"
-    NAMESPACE = "omarzairi-dev"
+    NAMESPACE = "omarzairi1-dev"
     API = "https://kubernetes.default.svc"
     TOKEN_PATH = "/var/run/secrets/kubernetes.io/serviceaccount/token"
     CA_PATH = "/var/run/secrets/kubernetes.io/serviceaccount/ca.crt"

@@ -1,7 +1,7 @@
 #!/bin/bash
 set -euo pipefail
 
-NAMESPACE="omarzairi-dev"
+NAMESPACE="omarzairi1-dev"
 OVERLAY_DIR="$(cd "$(dirname "$0")/../overlays/sandbox" && pwd)"
 GHCR_USER="${GHCR_USER:-omarzairi}"
 GHCR_TOKEN="${GHCR_TOKEN:?Set GHCR_TOKEN to a GitHub PAT with read:packages scope}"

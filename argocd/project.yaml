@@ -12,6 +12,11 @@ spec:
       server: https://kubernetes.default.svc
     - namespace: fly-erp
       server: "*"
+    # Red Hat Developer Sandbox (namespace is assigned by the platform)
+    - namespace: omarzairi-dev
+      server: "*"
+    - namespace: omarzairi1-dev
+      server: "*"
   clusterResourceWhitelist:
     - group: ""
       kind: Namespace
