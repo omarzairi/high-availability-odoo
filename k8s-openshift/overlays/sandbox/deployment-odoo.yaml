@@ -6,7 +6,7 @@ spec:
   # MUST stay 1: odoo-filestore PVC is ReadWriteOnce — only one pod can mount it (EBS multi-attach blocked).
   # For more HTTP capacity use workers in odoo.conf (ConfigMap odoo-config), not replica count.
   # True 2+ replicas need ReadWriteMany storage or external/object filestore.
-  replicas: 2
+  replicas: 1
   strategy:
     type: RollingUpdate
     rollingUpdate:

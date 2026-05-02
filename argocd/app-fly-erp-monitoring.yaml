@@ -1,0 +1,30 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: fly-erp-monitoring
+  namespace: argocd
+  labels:
+    app.kubernetes.io/part-of: fly-erp
+    environment: sandbox
+spec:
+  project: fly-erp
+  source:
+    repoURL: https://github.com/omarzairi/high-availability-odoo.git
+    targetRevision: main
+    path: monitoring/k8s-sandbox
+  destination:
+    server: https://api.rm3.7wse.p1.openshiftapps.com:6443
+    namespace: omarzairi1-dev
+  syncPolicy:
+    automated:
+      prune: false
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=false
+    retry:
+      limit: 5
+      backoff:
+        duration: 10s
+        factor: 2
+        maxDuration: 5m
+  revisionHistoryLimit: 10

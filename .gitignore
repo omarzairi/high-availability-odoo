@@ -34,3 +34,4 @@ Thumbs.db
 # Docker build context exclusions are in .dockerignore
 
 document_1_validation/
+migration-work-20260502-1545
