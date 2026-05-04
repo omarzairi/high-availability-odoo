@@ -3,10 +3,9 @@ kind: Deployment
 metadata:
   name: odoo-web
 spec:
-  # MUST stay 1: odoo-filestore PVC is ReadWriteOnce — only one pod can mount it (EBS multi-attach blocked).
-  # For more HTTP capacity use workers in odoo.conf (ConfigMap odoo-config), not replica count.
-  # True 2+ replicas need ReadWriteMany storage or external/object filestore.
-  replicas: 1
+  # odoo-filestore is ReadWriteOnce — multiple replicas will Multi-Attach unless PVC is RWX or filestore is external.
+  # replicas > 1 require compatible storage; otherwise prefer workers in odoo.conf (ConfigMap odoo-config).
+  replicas: 2
   strategy:
     type: RollingUpdate
     rollingUpdate:
