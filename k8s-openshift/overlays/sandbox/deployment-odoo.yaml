@@ -3,8 +3,7 @@ kind: Deployment
 metadata:
   name: odoo-web
 spec:
-  # odoo-filestore is ReadWriteOnce — multiple replicas will Multi-Attach unless PVC is RWX or filestore is external.
-  # replicas > 1 require compatible storage; otherwise prefer workers in odoo.conf (ConfigMap odoo-config).
+  
   replicas: 2
   strategy:
     type: RollingUpdate

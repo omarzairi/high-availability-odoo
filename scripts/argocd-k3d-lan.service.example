@@ -1,0 +1,24 @@
+# Install (run as user deez):
+#   mkdir -p ~/.config/systemd/user
+#   cp scripts/argocd-k3d-lan.service.example ~/.config/systemd/user/argocd-k3d-lan.service
+#   # Edit ExecStart path if repo is not at ~/odoo-erp
+#   systemctl --user daemon-reload
+#   systemctl --user enable --now argocd-k3d-lan
+# Optional (start at boot without login):
+#   sudo loginctl enable-linger deez
+#
+# Firewall (once):
+#   sudo firewall-cmd --add-port=8080/tcp --permanent && sudo firewall-cmd --reload
+
+[Unit]
+Description=Argo CD LAN proxy (k3d NodePort -> 0.0.0.0:8080)
+After=network-online.target docker.service
+
+[Service]
+Type=simple
+ExecStart=%h/odoo-erp/scripts/argocd-k3d-lan.sh
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=default.target
